@@ -1,0 +1,959 @@
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  HOW TO HOST ON GITHUB PAGES                                    ║
+  ╠══════════════════════════════════════════════════════════════════╣
+  ║  STEP 1 — Rename your mp3 files exactly like this:             ║
+  ║    deeply-still-in-love.mp3    risk.mp3                        ║
+  ║    frances.mp3                 ur-so-pretty.mp3                ║
+  ║    save-my-life.mp3            birds-of-a-feather.mp3          ║
+  ║    tenerife-sea.mp3            ocean-eyes.mp3                  ║
+  ║                                                                 ║
+  ║  STEP 2 — Put index.html + all 8 mp3s in the same folder      ║
+  ║                                                                 ║
+  ║  STEP 3 — GitHub Pages:                                        ║
+  ║    1. github.com → sign in → + → New repository                ║
+  ║    2. Name it e.g. nuyin-birthday → Public → Create            ║
+  ║    3. Click "uploading an existing file"                        ║
+  ║    4. Drag ALL files (index.html + 8 mp3s) into the box        ║
+  ║    5. Click "Commit changes"                                    ║
+  ║    6. Settings → Pages → Branch: main / root → Save            ║
+  ║    7. Wait ~60 sec → link appears:                             ║
+  ║       https://YOUR-USERNAME.github.io/nuyin-birthday/          ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Nuyin 🎂</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=DM+Sans:wght@300;400;500&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#111;display:flex;justify-content:center;align-items:center;min-height:100vh;font-family:'DM Sans',sans-serif;overflow:hidden;}
+#wrap{position:relative;width:800px;height:560px;}
+canvas{display:block;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,0.7);}
+
+/* ── INTRO ── */
+#intro{position:absolute;inset:0;border-radius:12px;background:#f9f6f2;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:200;transition:opacity 0.9s ease;}
+.intro-label{font-size:12px;color:#bbb;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.intro-name{font-size:22px;color:#2c2c2c;font-weight:500;margin-bottom:10px;}
+.intro-date{font-size:13px;color:#999;margin-bottom:36px;}
+#start-btn{font-family:'Press Start 2P',monospace;font-size:10px;padding:14px 30px;background:#2c2c2c;color:#f9f6f2;border:none;border-radius:8px;cursor:pointer;transition:all 0.2s;margin-bottom:28px;}
+#start-btn:hover{background:#444;transform:translateY(-2px);}
+.intro-hint{font-size:12px;color:#bbb;text-align:center;line-height:2;max-width:360px;padding:16px 20px;background:#f0ece6;border-radius:10px;}
+.intro-hint strong{color:#2c2c2c;font-weight:500;}
+
+/* ── HUD ── */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:10;}
+#day-badge{position:absolute;top:12px;left:12px;background:rgba(249,246,242,0.96);border-radius:8px;padding:7px 13px;}
+.badge-label{font-family:'Press Start 2P',monospace;font-size:8px;color:#bbb;display:block;margin-bottom:3px;}
+.badge-val{font-size:13px;color:#2c2c2c;font-weight:500;}
+#hunt-badge{position:absolute;top:12px;right:12px;background:rgba(249,246,242,0.96);border-radius:8px;padding:7px 13px;display:none;}
+#clock-badge{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(249,246,242,0.96);border-radius:8px;padding:7px 13px;text-align:center;display:none;}
+#hint-bar{position:absolute;bottom:54px;left:50%;transform:translateX(-50%);background:rgba(30,30,30,0.85);color:#f9f6f2;font-size:11px;padding:7px 16px;border-radius:20px;opacity:0;transition:opacity 0.25s;white-space:nowrap;pointer-events:none;}
+#hint-bar.show{opacity:1;}
+#controls-label{position:absolute;bottom:10px;left:14px;font-family:'Press Start 2P',monospace;font-size:7px;color:rgba(255,255,255,0.22);pointer-events:none;line-height:1.8;}
+
+/* ── MUSIC PLAYER ── */
+#music-player{position:absolute;bottom:10px;right:12px;background:rgba(249,246,242,0.97);border-radius:10px;padding:11px 14px;display:none;z-index:12;min-width:190px;border:1px solid #e8e2da;}
+#music-player.show{display:block;}
+#mp-label{font-family:'Press Start 2P',monospace;font-size:7px;color:#bbb;margin-bottom:5px;}
+#mp-song{font-size:12px;color:#2c2c2c;font-weight:500;}
+#mp-artist{font-size:11px;color:#999;margin-top:2px;}
+#mp-note{font-size:10px;color:#bbb;margin-top:4px;font-style:italic;line-height:1.5;}
+#mp-controls{display:flex;gap:6px;margin-top:9px;}
+#mp-controls button{flex:1;padding:5px 3px;background:#2c2c2c;color:#f9f6f2;border:none;border-radius:6px;font-size:10px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+#mp-controls button:hover{background:#444;}
+
+/* ── DIALOGUE ── */
+#dlg{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:91%;max-width:700px;background:rgba(249,246,242,0.98);border-radius:10px;padding:16px 20px 12px;display:none;pointer-events:auto;z-index:50;border:1px solid #e0dbd4;}
+#dlg.show{display:block;animation:slideup 0.2s ease;}
+@keyframes slideup{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+#dlg-speaker{font-family:'Press Start 2P',monospace;font-size:7px;color:#bbb;margin-bottom:7px;}
+#dlg-text{font-size:13px;color:#2c2c2c;line-height:1.75;}
+#dlg-foot{font-family:'Press Start 2P',monospace;font-size:7px;color:#ccc;margin-top:9px;text-align:right;}
+
+/* ── OVERLAYS shared ── */
+.overlay{position:absolute;inset:0;border-radius:12px;display:none;justify-content:center;align-items:center;z-index:100;}
+.overlay.show{display:flex;animation:fadein 0.3s ease;}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* ── SLEEP ── */
+#sleep-ov{background:#000;flex-direction:column;z-index:160;}
+#sleep-ov.show{display:flex;}
+#sleep-txt{font-family:'Press Start 2P',monospace;font-size:11px;color:#f9f6f2;text-align:center;line-height:2.4;opacity:0;transition:opacity 1s;}
+#sleep-txt.show{opacity:1;}
+
+/* ── WHEEL ── */
+#wheel-ov{background:rgba(0,0,0,0.88);flex-direction:column;}
+#wheel-msg{font-family:'Press Start 2P',monospace;font-size:11px;color:#f9f6f2;margin-top:18px;text-align:center;line-height:2.3;opacity:0;transition:opacity 0.6s;white-space:pre-line;max-width:340px;}
+#wheel-msg.show{opacity:1;}
+.ov-btn{margin-top:16px;padding:10px 24px;background:#f9f6f2;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;opacity:0;transition:opacity 0.6s;}
+.ov-btn.show{opacity:1;}
+.ov-btn:hover{background:#e8e2da;}
+
+/* ── CLUE ── */
+#clue-ov{background:rgba(0,0,0,0.82);flex-direction:column;}
+#clue-card{background:#f9f6f2;border-radius:12px;padding:30px 36px;max-width:430px;text-align:center;}
+#clue-step{font-family:'Press Start 2P',monospace;font-size:7px;color:#bbb;margin-bottom:16px;}
+#clue-body{font-size:14px;color:#2c2c2c;line-height:1.85;margin-bottom:14px;}
+#clue-next{font-size:12px;color:#999;font-style:italic;margin-bottom:22px;}
+#clue-ok{padding:11px 26px;background:#2c2c2c;color:#f9f6f2;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;}
+#clue-ok:hover{background:#444;}
+
+/* ── LETTER (read-only from farah) ── */
+#letter-ov{background:rgba(0,0,0,0.82);}
+#letter-card{background:#faf7f2;border-radius:6px;padding:28px 36px;max-width:460px;width:90%;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 4px 30px rgba(0,0,0,0.3);}
+.letter-from{font-family:'Press Start 2P',monospace;font-size:7px;color:#ccc;margin-bottom:18px;}
+.letter-body{overflow-y:auto;flex:1;padding-right:8px;scrollbar-width:thin;scrollbar-color:#d0cbc4 transparent;}
+.letter-body::-webkit-scrollbar{width:5px;}
+.letter-body::-webkit-scrollbar-thumb{background:#d0cbc4;border-radius:3px;}
+.letter-body p{font-size:13px;color:#2c2c2c;line-height:1.9;margin-bottom:12px;}
+.letter-body p:last-child{margin-bottom:0;}
+.letter-sign{font-size:13px;color:#999;font-style:italic;margin-top:18px;}
+#letter-close{display:none;}
+
+/* ── PRESENT ── */
+#present-ov{background:rgba(0,0,0,0.92);flex-direction:column;}
+#present-emoji{font-size:62px;line-height:1;animation:bob 1.2s ease-in-out infinite;cursor:pointer;}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.present-title{font-family:'Press Start 2P',monospace;font-size:11px;color:#f9f6f2;margin-top:22px;text-align:center;line-height:2;}
+.present-body{font-size:13px;color:#ccc;text-align:center;max-width:400px;line-height:1.9;margin-top:12px;}
+.present-reveal{font-size:19px;color:#f9f6f2;font-weight:500;margin-top:16px;text-align:center;}
+.present-sub{font-size:11px;color:#888;margin-top:12px;text-align:center;max-width:370px;line-height:1.9;}
+#present-dismiss{margin-top:22px;padding:10px 24px;background:#f9f6f2;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;}
+#present-dismiss:hover{background:#e8e2da;}
+</style>
+</head>
+<body>
+<div id="wrap">
+<canvas id="gc" width="800" height="560"></canvas>
+
+<!-- INTRO -->
+<div id="intro">
+  <div class="intro-label">for</div>
+  <div class="intro-name">nurin zuhaily</div>
+  <div class="intro-date">happy 21st birthday <3</div>
+  <button id="start-btn">enter the room →</button>
+  <div class="intro-hint">
+    use <strong>WASD</strong> or <strong>arrow keys</strong> to walk around<br>
+    press <strong>E</strong> to interact · <strong>space</strong> to close<br><br>
+    there's a little scavenger hunt hidden in here. hihi ^^<br>
+    <strong>!! start by walking to the rug in the middle of the room !!</strong>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="day-badge">
+    <span class="badge-label">day</span>
+    <span class="badge-val" id="day-val">1</span>
+  </div>
+  <div id="clock-badge">
+    <span class="badge-label">delivery in</span>
+    <span class="badge-val" id="clock-val">--:--:--</span>
+  </div>
+  <div id="hunt-badge">
+    <span class="badge-label">clues</span>
+    <span class="badge-val" id="hunt-val">0 / 5</span>
+  </div>
+  <div id="hint-bar"></div>
+  <div id="controls-label">WASD · E interact · SPACE close</div>
+</div>
+
+<!-- MUSIC PLAYER -->
+<div id="music-player">
+  <div id="mp-label">♪ now playing</div>
+  <div id="mp-song">—</div>
+  <div id="mp-artist"></div>
+  <div id="mp-note"></div>
+  <div id="mp-controls">
+    <button id="mp-prev">⏮ prev</button>
+    <button id="mp-toggle">⏸ pause</button>
+    <button id="mp-next">next ⏭</button>
+  </div>
+</div>
+
+<!-- DIALOGUE -->
+<div id="dlg">
+  <div id="dlg-speaker"></div>
+  <div id="dlg-text"></div>
+  <div id="dlg-foot">[ SPACE ] close</div>
+</div>
+
+<!-- SLEEP -->
+<div id="sleep-ov" class="overlay">
+  <div id="sleep-txt"></div>
+</div>
+
+<!-- WHEEL -->
+<div id="wheel-ov" class="overlay" style="flex-direction:column;">
+  <canvas id="wheel-canvas" width="270" height="270"></canvas>
+  <div id="wheel-msg"></div>
+  <button class="ov-btn" id="wheel-close">close</button>
+</div>
+
+<!-- CLUE -->
+<div id="clue-ov" class="overlay">
+  <div id="clue-card">
+    <div id="clue-step"></div>
+    <div id="clue-body"></div>
+    <div id="clue-next"></div>
+    <button id="clue-ok">got it</button>
+  </div>
+</div>
+
+<!-- LETTER (read-only) -->
+<div id="letter-ov" class="overlay">
+  <div id="letter-card">
+    <div class="letter-from">a letter · from farah &nbsp;·&nbsp; <span style="font-size:7px;color:#ccc">[ SPACE ] close</span></div>
+    <div class="letter-body">
+      <p>okay i tried to write something poetic and deleted it four times. so here's the honest, non-poetic version instead.</p>
+      <p>i'm genuinely really, really glad you exist, nurin. somehow you made ib feel survivable. you made london and sydney feel less far away. you made even the worst days feel lighter just by being in them. i don't think you realise how much of my life has your fingerprints on it now.</p>
+      <p>sometimes even the smallest things remind me of you. like when i refill my water in kcl and immediately think of us refilling our bottles together in kmb, and how you'd always wait for me, no matter how long i took. i miss the way you'd play with my eyebrows and eyelashes whenever i tried to sleep. sometimes i catch myself doing it on my own now just to soothe myself. and it never fails to remind me of you. i miss you so much :(( and thank you for always taking care of me in the quietest ways too. packing me food just to make sure i ate, checking on me without making a big deal out of it. i don't think i ever showed how much i appreciated those things. but i really, really did. also.. remember how you'd literally just walk into my room to kidnap danee like he belonged to you. and now he's all the way there with you in syd. although i miss him too sometimes, i feel good because i know i left him in good hands, because it's you.</p>
+      <p>i still think about when you used to say "i love you" and immediately say you got hacked afterwards lol. and now you just say it normally, like it's the easiest thing in the world. i think that's one of my favourite parts of us. how quietly we grew into something real (PLATONICALLY, i promise i'm not gay).</p>
+      <p>happy birthday, nuyin. you deserve the softest, happiest, most perfect year ahead of you. but of course it won't be completely perfect cause i'm not there with you hihi.</p>
+      <p>i love you ❤️</p>
+    </div>
+    <div class="letter-sign">— farah</div>
+    <button id="letter-close">close</button>
+  </div>
+</div>
+
+<!-- PRESENT -->
+<div id="present-ov" class="overlay" style="flex-direction:column;z-index:160;">
+  <div id="present-emoji">🎁</div>
+  <div class="present-title">it's here.</div>
+  <div class="present-body">you pinned it. i noticed. now it's yours.<br>stalking your pinterest was genuinely one of my better decisions.</div>
+  <div class="present-reveal">hint: 🧱</div>
+  <div class="present-sub">because you deserve to build something as detailed and beautiful as you are.<br>happy birthday, nuyin!!</div>
+  <button id="present-dismiss">close 💌</button>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// CONSTANTS & STATE
+// ─────────────────────────────────────────────
+const canvas = document.getElementById('gc');
+const ctx = canvas.getContext('2d');
+const W = 800, H = 560;
+
+let started = false;
+let day = 1;
+let doorOpen = false;
+let musicOn = false;
+let currentSong = 0;
+
+// overlay flags — prevent movement when any is open
+let dlgOpen = false, wheelOpen = false, sleepOpen = false;
+let clueOpen = false, letterOpen = false, presentOpen = false;
+
+function anyOverlayOpen(){ return dlgOpen||wheelOpen||sleepOpen||clueOpen||letterOpen||presentOpen; }
+
+// scavenger hunt
+let cluesFound = new Set();
+let plushiesHugged = new Set();
+
+// FIX: delivery countdown changed to 1 day
+const deliveryTarget = new Date(Date.now() + 1*24*60*60*1000);
+
+// ─────────────────────────────────────────────
+// PLAYLIST
+// ─────────────────────────────────────────────
+const playlist = [
+  {title:"Deeply Still In Love", artist:"ROLE MODEL",    file:"deeply-still-in-love.mp3", note:"the first one you showed me. 💕"},
+  {title:"Frances",              artist:"ROLE MODEL",    file:"frances.mp3",               note:"she's a lucky girl."},
+  {title:"Save My Life",         artist:"Niall Horan",   file:"save-my-life.mp3",          note:"you literally did, so."},
+  {title:"Tenerife Sea",         artist:"Ed Sheeran",    file:"tenerife-sea.mp3",          note:"you said it was your favourite once. i remembered."},
+  {title:"Risk",                 artist:"Gracie Abrams", file:"risk.mp3",                  note:"you introduced this and look what happened. 🫶"},
+  {title:"ur so pretty",         artist:"Wasia Project", file:"ur-so-pretty.mp3",          note:"💐"},
+  {title:"Birds of a Feather",   artist:"Billie Eilish", file:"birds-of-a-feather.mp3",   note:"🪶"},
+  {title:"Ocean Eyes",           artist:"Billie Eilish", file:"ocean-eyes.mp3",            note:"classic."},
+];
+let audioEl = null;
+
+function updateMusicUI(){
+  const s = playlist[currentSong];
+  document.getElementById('mp-song').textContent   = s.title;
+  document.getElementById('mp-artist').textContent = s.artist;
+  document.getElementById('mp-note').textContent   = s.note;
+  const tog = document.getElementById('mp-toggle');
+  tog.textContent = (audioEl && !audioEl.paused) ? '⏸ pause' : '▶ play';
+}
+function playTrack(idx){
+  if(audioEl){ audioEl.pause(); audioEl.src=''; }
+  const s = playlist[idx];
+  audioEl = new Audio(s.file);
+  audioEl.volume = 0.65;
+  audioEl.play().catch(()=>{});
+  audioEl.onended = ()=>{ currentSong=(currentSong+1)%playlist.length; playTrack(currentSong); };
+  updateMusicUI();
+}
+document.getElementById('mp-next').onclick = ()=>{ currentSong=(currentSong+1)%playlist.length; if(musicOn)playTrack(currentSong); else updateMusicUI(); };
+document.getElementById('mp-prev').onclick = ()=>{ currentSong=(currentSong-1+playlist.length)%playlist.length; if(musicOn)playTrack(currentSong); else updateMusicUI(); };
+document.getElementById('mp-toggle').onclick = ()=>{
+  if(!audioEl||audioEl.paused){ playTrack(currentSong); }
+  else { audioEl.pause(); document.getElementById('mp-toggle').textContent='▶ play'; }
+};
+
+// ─────────────────────────────────────────────
+// PLAYER
+// ─────────────────────────────────────────────
+const pl = { x:370, y:340, w:28, h:44, spd:3, dir:'down', moving:false, frame:0 };
+
+// ─────────────────────────────────────────────
+// ITEMS
+// ─────────────────────────────────────────────
+const items = [
+  { id:'record',  x:55,  y:105, w:88, h:65,  hint:'E · record player'              },
+  { id:'shelf',   x:55,  y:220, w:72, h:110, hint:'E · bookshelf'  },
+  { id:'wheel',   x:60,  y:390, w:70, h:80,  hint:'E · spin the wheel'             },
+  { id:'window',  x:295, y:22,  w:190, h:138, hint:'E · look outside'              },
+  { id:'photo',   x:210, y:38,  w:56, h:44,   hint:'E · look at the photo'         },
+  { id:'bed',     x:565, y:115, w:188, h:122, hint:'E · sleep (find all clues first)' },
+  { id:'epen',    x:568, y:210, w:44, h:52,   hint:'E · hug epen 🐘'               },
+  { id:'kiffy',   x:626, y:222, w:34, h:42,   hint:'E · hug kiffy 🐘'              },
+  { id:'danee',   x:672, y:214, w:40, h:50,   hint:'E · hug danee 🐼'              },
+  { id:'desk',    x:570, y:355, w:185, h:70,  hint:'E · the desk'                  },
+  { id:'letter',  x:590, y:335, w:60, h:25,   hint:'E · read the letter'  },
+  { id:'door',    x:730, y:215, w:52, h:148, hint:'E · the door'                   },
+  { id:'rug',     x:280, y:310, w:210, h:100, hint:'E · something on the rug... omg look at you in your little hoodie'   },
+];
+
+// ─────────────────────────────────────────────
+// INPUT
+// ─────────────────────────────────────────────
+const keys = {};
+document.addEventListener('keydown', e=>{
+  keys[e.key.toLowerCase()] = true;
+  if(e.key===' '){
+    if(letterOpen){ document.getElementById('letter-close').click(); }
+    else if(dlgOpen) closeDlg();
+    e.preventDefault();
+  }
+  if((e.key==='e'||e.key==='E') && started && !anyOverlayOpen()) doInteract();
+});
+document.addEventListener('keyup', e=>{ keys[e.key.toLowerCase()]=false; });
+
+// ─────────────────────────────────────────────
+// CLUE DEFINITIONS
+// ─────────────────────────────────────────────
+const CLUES = [
+  { id:'c1', step:'clue 1 of 5',
+    body:'you found it. good start.\nevery story starts somewhere… ours started with someone spinning a wheel and hoping it worked out. i literally manifested you.',
+    next:'next clue: something that plays music.' },
+  { id:'c2', step:'clue 2 of 5',
+    body:'the record player has listened to every heartbreak, love song, and delusion. and yes, i remember (almost) all of them.',
+    next:'next clue: somewhere between paperbacks and memories.' },
+  { id:'c3', step:'clue 3 of 5',
+    body:'remember when you called me sayang 9 times in that one class. and you blamed it on cg raja? hihi btw did you ever finish all her novels?',
+    next:'next clue: go say hi to the three creatures silently judging you.' },
+  { id:'c4', step:'clue 4 of 5',
+    body:'one came before me. one arrived during us. one somehow became ours. funny how stupid plushies can hold entire timelines inside them.',
+    next:'next clue: is that a letter on the desk?' },
+  { id:'c5', step:'clue 5 of 5',
+    body:'you found everything. all five.\nnow go sleep!! something might change when you wake up HIHI.',
+    next:'sleep in the bed. day 2 is waiting.' },
+];
+
+function clueFound(id){ return cluesFound.has(id); }
+
+// ─────────────────────────────────────────────
+// GAME LOOP
+// ─────────────────────────────────────────────
+function gameLoop(){
+  if(!started) return;
+  updatePlayer();
+  updateHintBar();
+  render();
+  tickCountdown();
+  requestAnimationFrame(gameLoop);
+}
+
+function updatePlayer(){
+  if(anyOverlayOpen()) return;
+  pl.moving = false;
+  if(keys['w']||keys['arrowup'])    { pl.y-=pl.spd; pl.dir='up';    pl.moving=true; }
+  if(keys['s']||keys['arrowdown'])  { pl.y+=pl.spd; pl.dir='down';  pl.moving=true; }
+  if(keys['a']||keys['arrowleft'])  { pl.x-=pl.spd; pl.dir='left';  pl.moving=true; }
+  if(keys['d']||keys['arrowright']) { pl.x+=pl.spd; pl.dir='right'; pl.moving=true; }
+  pl.x = Math.max(38, Math.min(pl.x, W-pl.w-38));
+  pl.y = Math.max(175, Math.min(pl.y, H-pl.h-16));
+  if(pl.moving) pl.frame = (pl.frame+0.16)%4;
+}
+
+function closestItem(){
+  const cx = pl.x+pl.w/2, cy = pl.y+pl.h/2;
+  let best=null, bestD=999;
+  for(const it of items){
+    const d = Math.hypot(cx-(it.x+it.w/2), cy-(it.y+it.h/2));
+    if(d<bestD){ bestD=d; best=it; }
+  }
+  return bestD<90 ? best : null;
+}
+
+function updateHintBar(){
+  const it = closestItem();
+  const hb = document.getElementById('hint-bar');
+  if(it && !anyOverlayOpen()){ hb.textContent=it.hint; hb.classList.add('show'); }
+  else hb.classList.remove('show');
+}
+
+// ─────────────────────────────────────────────
+// INTERACTION ROUTER
+// ─────────────────────────────────────────────
+function doInteract(){
+  const it = closestItem();
+  if(!it) return;
+  switch(it.id){
+    case 'rug':    onRug();    break;
+    case 'record': onRecord(); break;
+    case 'shelf':  onShelf();  break;
+    case 'epen':   onEpen();   break;
+    case 'kiffy':  onKiffy();  break;
+    case 'danee':  onDanee();  break;
+    case 'letter': onLetter(); break;
+    case 'desk':   onDesk();   break;
+    case 'bed':    onBed();    break;
+    case 'wheel':  openWheel();break;
+    case 'window': onWindow(); break;
+    case 'photo':  onPhoto();  break;
+    case 'door':   onDoor();   break;
+  }
+}
+
+// ─────────────────────────────────────────────
+// INDIVIDUAL INTERACTIONS
+// ─────────────────────────────────────────────
+function onRug(){
+  if(!clueFound('c1')){
+    giveClue(0);
+  } else {
+    showDlg('rug','this is where it all started. well. this and a spinning wheel.');
+  }
+}
+
+function onRecord(){
+  if(!clueFound('c1')){
+    showDlg('record player','mmm. wrong order. think more "middle of room" first.');
+    return;
+  }
+  if(!clueFound('c2')){
+    giveClue(1);
+    startMusic();
+    return;
+  }
+  if(!musicOn){
+    startMusic();
+  } else {
+    showDlg('record player ♪','use the player in the bottom-right corner to skip or pause. 🎵');
+  }
+}
+
+function startMusic(){
+  musicOn = true;
+  document.getElementById('music-player').classList.add('show');
+  updateMusicUI();
+  playTrack(currentSong);
+}
+
+function onShelf(){
+  if(!clueFound('c2')){
+    showDlg('bookshelf','not yet. listen to the music clue properly first.');
+    return;
+  }
+  if(!clueFound('c3')){
+    giveClue(2);
+    return;
+  }
+  showDlg('bookshelf','books, notes, and approximately 400 emotions hidden between pages.');
+}
+
+function onEpen(){
+  if(!clueFound('c3')){
+    showDlg('epen 🐘','epen looks at you like you forgot something important.');
+    return;
+  }
+  plushiesHugged.add('epen');
+  showDlg('epen 🐘','danee reorganised the whole corner AGAIN. nobody asked him to. i did NOT give permission for this. i\'m too fat to fit. anyway. happy birthday nuyin baby ucuk acam.');
+  checkAllPlushies();
+}
+function onKiffy(){
+  if(!clueFound('c3')){ showDlg('kiffy 🐘','kiffy is watching you. he refused to speak until you solve the previous clue.'); return; }
+  plushiesHugged.add('kiffy');
+  showDlg('kiffy 🐘','epen uses me as a footrest. every single day. i just want peace. also, danee smells like butts. wait, it\'s your birthday?');
+  checkAllPlushies();
+}
+function onDanee(){
+  if(!clueFound('c3')){ showDlg('danee 🐼','danee is busy being a menace. come back later.'); return; }
+  plushiesHugged.add('danee');
+  showDlg('danee 🐼','i didn\'t touch anything. it was reorganised, which is a completely different thing. happy birthday nuyin!! you\'re my favourite. don\'t tell epen.');
+  checkAllPlushies();
+}
+function checkAllPlushies(){
+  if(plushiesHugged.size>=3 && !clueFound('c4')){
+    setTimeout(()=>{ closeDlg(); giveClue(3); }, 1200);
+  }
+}
+
+function onLetter(){
+  if(!clueFound('c4')){
+    showDlg('letter','not yet :( the tiny creatures still need attention first.');
+    return;
+  }
+  letterOpen = true;
+  document.getElementById('letter-ov').classList.add('show');
+}
+document.getElementById('letter-close').onclick = ()=>{
+  letterOpen = false;
+  document.getElementById('letter-ov').classList.remove('show');
+  if(!clueFound('c5')){ giveClue(4); }
+};
+
+function onDesk(){
+  showDlg('desk 📝','there\'s a note on the desk 💕');
+}
+function onWindow(){
+  showDlg('window 🌃','sydney at night. busy and loud and glittering. and somehow still carrying pieces of you everywhere.');
+}
+function onPhoto(){
+  showDlg('photo 🖼','pretend this is a picture of us HIHI.');
+}
+
+function onBed(){
+  if(cluesFound.size < 5){
+    showDlg('bed 🌙','you\'ve found '+cluesFound.size+' out of 5 clues. there are still secrets in this room. find them all first.');
+    return;
+  }
+  if(day===2){ showDlg('bed','you already slept. go check the door on the right. 🌅'); return; }
+  doSleep();
+}
+
+function onDoor(){
+  if(!doorOpen){
+    if(cluesFound.size<5) showDlg('door 🔒','the door is locked. a note says: "find all five clues first. then sleep."');
+    else showDlg('door 🔒','the note on the door says: "you found everything. go sleep — it opens on day 2."');
+  } else {
+    openPresent();
+  }
+}
+
+// ─────────────────────────────────────────────
+// CLUE SYSTEM
+// ─────────────────────────────────────────────
+function giveClue(idx){
+  const c = CLUES[idx];
+  cluesFound.add(c.id);
+  document.getElementById('hunt-val').textContent = cluesFound.size+' / 5';
+  document.getElementById('hunt-badge').style.display = 'block';
+  document.getElementById('clue-step').textContent = c.step;
+  document.getElementById('clue-body').textContent = c.body;
+  document.getElementById('clue-next').textContent = c.next;
+  document.getElementById('clue-ov').classList.add('show');
+  clueOpen = true;
+}
+document.getElementById('clue-ok').onclick = ()=>{
+  clueOpen = false;
+  document.getElementById('clue-ov').classList.remove('show');
+};
+
+// ─────────────────────────────────────────────
+// DIALOGUE
+// ─────────────────────────────────────────────
+function showDlg(speaker, text){
+  dlgOpen = true;
+  document.getElementById('dlg-speaker').textContent = speaker;
+  document.getElementById('dlg-text').textContent = text;
+  document.getElementById('dlg').classList.add('show');
+}
+function closeDlg(){
+  dlgOpen = false;
+  document.getElementById('dlg').classList.remove('show');
+}
+
+// ─────────────────────────────────────────────
+// SLEEP → DAY 2
+// ─────────────────────────────────────────────
+function doSleep(){
+  sleepOpen = true;
+  const ov  = document.getElementById('sleep-ov');
+  const txt = document.getElementById('sleep-txt');
+  ov.classList.add('show');
+  txt.textContent=''; txt.classList.remove('show');
+  setTimeout(()=>{ txt.classList.add('show'); txt.innerHTML='💤 goodnight, nuyin.<br><br>see you tomorrow.'; },500);
+  setTimeout(()=>{ txt.classList.remove('show'); },3100);
+  setTimeout(()=>{ txt.classList.add('show'); txt.innerHTML='☀️ day 2.<br><br>the door is open.'; day=2; doorOpen=true; document.getElementById('day-val').textContent='2'; document.getElementById('clock-badge').style.display='block'; },4200);
+  setTimeout(()=>{ ov.classList.remove('show'); sleepOpen=false; showDlg('morning ☀️','good morning. the door on the far right is unlocked now. go check what\'s waiting. 📦'); },6300);
+}
+
+// ─────────────────────────────────────────────
+// WHEEL
+// ─────────────────────────────────────────────
+function openWheel(){
+  wheelOpen=true;
+  document.getElementById('wheel-ov').classList.add('show');
+  document.getElementById('wheel-msg').classList.remove('show');
+  document.getElementById('wheel-close').classList.remove('show');
+  spinWheel();
+}
+function spinWheel(){
+  const wc   = document.getElementById('wheel-canvas');
+  const wctx = wc.getContext('2d');
+  const names = ['yasmin','izzah','farah (PICK ME!!)','farhanah','aida','tima'];
+  const cols  = ['#f9c8d0','#fde9b8','#b8dcf0','#c5e8c5','#dbbff0','#ffd4d4'];
+  const target = 8.6667 * Math.PI + Math.PI * 12;
+  const dur = 5000, t0 = Date.now();
+  function anim(){
+    const el   = Math.min(Date.now()-t0, dur);
+    const prog = el/dur;
+    const ease = 1-Math.pow(1-prog,4);
+    const rot  = ease*target;
+    wctx.clearRect(0,0,270,270);
+    wctx.save(); wctx.translate(135,135); wctx.rotate(rot);
+    for(let i=0;i<6;i++){
+      wctx.fillStyle=cols[i];
+      wctx.beginPath(); wctx.moveTo(0,0);
+      wctx.arc(0,0,120,(i*Math.PI/3),((i+1)*Math.PI/3));
+      wctx.closePath(); wctx.fill();
+      wctx.strokeStyle='#fff'; wctx.lineWidth=2; wctx.stroke();
+      wctx.save(); wctx.rotate((i+0.5)*Math.PI/3);
+      wctx.fillStyle='#2c2c2c'; wctx.font='bold 11px DM Sans';
+      wctx.textAlign='center'; wctx.fillText(names[i],74,4);
+      wctx.restore();
+    }
+    wctx.restore();
+    wctx.fillStyle='#2c2c2c';
+    wctx.beginPath(); wctx.moveTo(135,7); wctx.lineTo(125,27); wctx.lineTo(145,27); wctx.closePath(); wctx.fill();
+    wctx.fillStyle='#f9f6f2';
+    wctx.beginPath(); wctx.arc(135,135,9,0,Math.PI*2); wctx.fill();
+    if(prog<1) requestAnimationFrame(anim);
+    else{
+      document.getElementById('wheel-msg').textContent='✨ farah ✨\nsome things are just meant to land that way.';
+      document.getElementById('wheel-msg').classList.add('show');
+      document.getElementById('wheel-close').classList.add('show');
+    }
+  }
+  anim();
+}
+document.getElementById('wheel-close').onclick=()=>{
+  wheelOpen=false;
+  document.getElementById('wheel-ov').classList.remove('show');
+  showDlg('the wheel 🎡','that spin in class changed everything. whoever decided seating roulette was a good idea.. thank you. 💕');
+};
+
+// ─────────────────────────────────────────────
+// PRESENT REVEAL
+// ─────────────────────────────────────────────
+function openPresent(){
+  presentOpen=true;
+  document.getElementById('present-ov').classList.add('show');
+}
+document.getElementById('present-emoji').onclick=()=>{
+  document.getElementById('present-emoji').style.animation='none';
+  document.getElementById('present-emoji').textContent='🧱📦✨';
+};
+document.getElementById('present-dismiss').onclick=()=>{
+  presentOpen=false;
+  document.getElementById('present-ov').classList.remove('show');
+};
+
+// ─────────────────────────────────────────────
+// COUNTDOWN
+// ─────────────────────────────────────────────
+function tickCountdown(){
+  if(day<2) return;
+  const diff = deliveryTarget - Date.now();
+  if(diff<=0){ document.getElementById('clock-val').textContent='arrived! 🎁'; return; }
+  const h=Math.floor(diff/3600000);
+  const m=Math.floor((diff%3600000)/60000);
+  const s=Math.floor((diff%60000)/1000);
+  document.getElementById('clock-val').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+function render(){
+  ctx.clearRect(0,0,W,H);
+  drawRoom();
+  drawAllItems();
+  drawPlayer();
+}
+
+// ─────────────────────────────────────────────
+// ROOM
+// ─────────────────────────────────────────────
+function drawRoom(){
+  const t=Date.now();
+  ctx.fillStyle='#eeebe5'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#e8e3dc'; ctx.fillRect(0,0,W,168);
+  ctx.fillStyle='#d8d2ca'; ctx.fillRect(0,166,W,5);
+  ctx.fillStyle='#d8d2ca'; ctx.fillRect(0,0,4,H); ctx.fillRect(W-4,0,4,H);
+  ctx.strokeStyle='#d0c9c0'; ctx.lineWidth=1;
+  for(let px=85;px<W-85;px+=115){ ctx.strokeRect(px,10,96,150); }
+  ctx.fillStyle='#c4c0bb'; ctx.fillRect(38,172,W-76,H-188);
+  ctx.strokeStyle='#bab6b1'; ctx.lineWidth=0.5;
+  for(let y=180;y<H-14;y+=16){ ctx.beginPath(); ctx.moveTo(38,y); ctx.lineTo(W-38,y); ctx.stroke(); }
+  ctx.strokeStyle='#bbb'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(0,24);
+  for(let x=0;x<W;x+=52){ ctx.lineTo(x+26,35); ctx.lineTo(x+52,24); }
+  ctx.stroke();
+  const lc=['#ffd4a3','#ffb3c1','#b8d8f0','#c3e8c3','#ddb8f0'];
+  for(let i=0;i<16;i++){
+    const bx=26+i*52, by=35;
+    const on = Math.sin(t/580+i*0.95)>0;
+    ctx.fillStyle = on ? lc[i%5] : '#ccc';
+    ctx.beginPath(); ctx.arc(bx,by,4,0,Math.PI*2); ctx.fill();
+    if(on){ ctx.fillStyle=lc[i%5]+'44'; ctx.beginPath(); ctx.arc(bx,by,9,0,Math.PI*2); ctx.fill(); }
+  }
+}
+
+// ─────────────────────────────────────────────
+// ITEMS RENDERER
+// ─────────────────────────────────────────────
+function drawAllItems(){
+  const t=Date.now();
+
+  // ── Area rug ──
+  ctx.fillStyle='#b2aea8';
+  rr(ctx,200,295,375,128,8); ctx.fill();
+  ctx.strokeStyle='#a8a49f'; ctx.lineWidth=4;
+  rr(ctx,208,303,359,112,5); ctx.stroke();
+  ctx.strokeStyle='#9e9a95'; ctx.lineWidth=1;
+  rr(ctx,218,311,339,94,3); ctx.stroke();
+
+  // ── Rug clue shimmer ──
+  if(!clueFound('c1')){
+    const a=0.28+0.18*Math.sin(t/380);
+    ctx.fillStyle=`rgba(255,210,150,${a})`;
+    ctx.beginPath(); ctx.ellipse(387,358,12,6,0,0,Math.PI*2); ctx.fill();
+  }
+
+  // ── Record player ──
+  {const it=getItem('record'),x=it.x,y=it.y;
+    ctx.fillStyle='#b0a090'; ctx.fillRect(x,y+50,88,10); ctx.fillRect(x+10,y+60,10,26); ctx.fillRect(x+68,y+60,10,26);
+    ctx.fillStyle='#2c2c2c'; ctx.fillRect(x+2,y,84,48);
+    ctx.fillStyle='#1a1a1a'; ctx.beginPath(); ctx.arc(x+44,y+24,18,0,Math.PI*2); ctx.fill();
+    [12,15].forEach(r=>{ ctx.strokeStyle='#333'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(x+44,y+24,r,0,Math.PI*2); ctx.stroke(); });
+    if(musicOn){
+      const a=t/220;
+      ctx.fillStyle='#ffd4a3'; ctx.beginPath(); ctx.arc(x+44+Math.cos(a)*10,y+24+Math.sin(a)*10,3,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#ffd4a3'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(x+84,y+6); ctx.lineTo(x+44+Math.cos(a)*18,y+24+Math.sin(a)*18); ctx.stroke();
+    }
+    ctx.fillStyle='#ffd4a3'; ctx.beginPath(); ctx.arc(x+44,y+24,4,0,Math.PI*2); ctx.fill();
+  }
+
+  // ── Bookshelf ──
+  {const it=getItem('shelf'),x=it.x,y=it.y,w=it.w,h=it.h;
+    ctx.fillStyle='#8b6e5a'; ctx.fillRect(x,y,w,h);
+    ctx.fillStyle='#9e7e6a'; ctx.fillRect(x,y+34,w,4); ctx.fillRect(x,y+70,w,4);
+    const bc=['#f9c8d0','#b8d8f0','#ffd4a3','#c5e8c5','#ddb8f0','#f0c8a0','#ffb3c1'];
+    for(let s=0;s<3;s++) for(let b=0;b<5;b++){
+      ctx.fillStyle=bc[(s*5+b)%bc.length];
+      const bh=18+((s*7+b*3)%8);
+      ctx.fillRect(x+3+b*13,y+4+s*36+(28-bh),10,bh);
+    }
+  }
+
+  // ── Spinning wheel ──
+  {const it=getItem('wheel'),x=it.x,y=it.y;
+    ctx.fillStyle='#8b6e5a'; ctx.fillRect(x+31,y+56,8,24); ctx.fillRect(x+18,y+76,34,8);
+    const wc=['#f9c8d0','#fde9b8','#b8dcf0','#c5e8c5','#dbbff0','#ffd4d4'];
+    const wr=Math.sin(t/3000)*0.04;
+    ctx.save(); ctx.translate(x+35,y+30); ctx.rotate(wr);
+    for(let i=0;i<6;i++){
+      ctx.fillStyle=wc[i]; ctx.beginPath(); ctx.moveTo(0,0);
+      ctx.arc(0,0,26,(i*Math.PI/3),((i+1)*Math.PI/3)); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+    }
+    ctx.fillStyle='#f9f6f2'; ctx.beginPath(); ctx.arc(0,0,5,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle='#999'; ctx.font='6px "Press Start 2P"'; ctx.textAlign='center';
+    ctx.fillText('spin',x+35,y+70); ctx.textAlign='left';
+  }
+
+  // ── Window ──
+  {const it=getItem('window'),x=it.x,y=it.y,w=it.w,h=it.h;
+    ctx.fillStyle='#c8b898'; ctx.fillRect(x-7,y-7,w+14,h+14);
+    const wg=ctx.createLinearGradient(x,y,x,y+h);
+    wg.addColorStop(0,'#1a2848'); wg.addColorStop(1,'#344070');
+    ctx.fillStyle=wg; ctx.fillRect(x,y,w,h);
+    ctx.fillStyle='#fff';
+    for(let i=0;i<24;i++){
+      const sx=x+5+((i*59)%(w-10)); const sy=y+4+((i*31)%58);
+      if(Math.sin(t/400+i)>0.1) ctx.fillRect(sx,sy,2,2);
+    }
+    ctx.fillStyle='#111d32';
+    [16,30,22,42,26,18,36,24,32,38,20,28,40].forEach((bh,i)=>{
+      ctx.fillRect(x+i*15,y+h-bh,13,bh);
+      ctx.fillStyle=Math.sin(t/700+i*1.1)>0?'#ffd4a3':'#111d32';
+      for(let wy=0;wy<bh-6;wy+=7) ctx.fillRect(x+i*15+3,y+h-bh+3+wy,3,3);
+      ctx.fillStyle='#111d32';
+    });
+    ctx.fillStyle='#e8d8c8'; ctx.fillRect(x,y,16,h); ctx.fillRect(x+w-16,y,16,h);
+    ctx.strokeStyle='#c8b898'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x+w/2,y); ctx.lineTo(x+w/2,y+h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x,y+h/2); ctx.lineTo(x+w,y+h/2); ctx.stroke();
+  }
+
+  // ── Photo on wall ──
+  {const it=getItem('photo'),x=it.x,y=it.y,w=it.w,h=it.h;
+    ctx.fillStyle='#b89878'; ctx.fillRect(x-3,y-3,w+6,h+6);
+    ctx.fillStyle='#faf7f2'; ctx.fillRect(x,y,w,h);
+    ctx.fillStyle='#ffd4a3';
+    ctx.beginPath(); ctx.arc(x+16,y+16,6,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x+38,y+16,6,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#ffd4a3'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x+16,y+22); ctx.lineTo(x+16,y+34); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+38,y+22); ctx.lineTo(x+38,y+34); ctx.stroke();
+    ctx.fillStyle='#ffb3c1';
+    ctx.beginPath(); ctx.arc(x+27,y+20,6,0,Math.PI*2); ctx.fill();
+  }
+
+  // ── Bed ──
+  {const it=getItem('bed'),x=it.x,y=it.y,w=it.w,h=it.h;
+    ctx.fillStyle='#9c8878'; ctx.fillRect(x,y,w,24);
+    ctx.fillStyle='#b8a898'; ctx.fillRect(x+4,y+4,w-8,16);
+    ctx.fillStyle='#f5f0eb'; ctx.fillRect(x,y+24,w,h-24);
+    ctx.fillStyle='#c2d4e4'; ctx.fillRect(x+4,y+52,w-8,h-58);
+    ctx.fillStyle='#b0c4d8'; ctx.fillRect(x+4,y+52,w-8,10);
+    ctx.fillStyle='#fff'; ctx.fillRect(x+10,y+28,72,22); ctx.fillRect(x+92,y+28,72,22);
+    ctx.fillStyle='#eae5e0'; ctx.fillRect(x+10,y+46,72,4); ctx.fillRect(x+92,y+46,72,4);
+    ctx.fillStyle='#7a6a5e'; ctx.fillRect(x+2,y+h-8,14,8); ctx.fillRect(x+w-16,y+h-8,14,8);
+  }
+
+  // ── Plushies ──
+  {
+    ctx.fillStyle='#b09880'; ctx.fillRect(560,200,160,10);
+    ctx.fillStyle='#9a8470'; ctx.fillRect(560,209,160,3);
+    drawElephant(ctx, 568, 214, '#8fb8cc','#7aa8bc', false);
+    drawElephant(ctx, 626, 226, '#b89880','#a88870', true);
+    drawPanda(ctx,  672, 218);
+  }
+
+  // ── Desk ──
+  {const it=getItem('desk'),x=it.x,y=it.y,w=it.w,h=it.h;
+    ctx.fillStyle='#c8b090'; ctx.fillRect(x,y,w,14);
+    ctx.fillStyle='#b89878'; ctx.fillRect(x+6,y+14,12,h-14); ctx.fillRect(x+w-18,y+14,12,h-14);
+    ctx.fillStyle='#f0a890'; ctx.fillRect(x+w-38,y-18,18,18);
+    ctx.fillStyle='#d89070'; ctx.fillRect(x+w-38,y-22,18,6);
+    ctx.fillStyle='#ffd4a3'; ctx.fillRect(x+w-28,y-36,5,16);
+    ctx.fillStyle='#f08060'; ctx.fillRect(x+w-28,y-40,5,5);
+  }
+
+  // ── Letter on desk ──
+  {const it=getItem('letter'),x=it.x,y=it.y,w=it.w,h=it.h;
+    ctx.fillStyle='#faf7f2'; ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle='#ddd'; ctx.lineWidth=1; ctx.strokeRect(x,y,w,h);
+    ctx.fillStyle='#e0dbd6'; ctx.fillRect(x+5,y+6,w-10,2); ctx.fillRect(x+5,y+11,w-10,2); ctx.fillRect(x+5,y+16,38,2);
+    ctx.fillStyle='#f08080'; ctx.beginPath(); ctx.arc(x+w-8,y+h-8,5,0,Math.PI*2); ctx.fill();
+    if(clueFound('c4')&&!clueFound('c5')){
+      const a=0.3+0.2*Math.sin(t/360);
+      ctx.fillStyle=`rgba(255,210,150,${a})`; ctx.beginPath(); ctx.arc(x+w/2,y-4,5,0,Math.PI*2); ctx.fill();
+    }
+  }
+
+  // ── Door ──
+  {const it=getItem('door'),x=it.x,y=it.y,w=it.w,h=it.h;
+    const dc=doorOpen?'#c8b090':'#9c8c7c';
+    ctx.fillStyle=dc; ctx.fillRect(x,y,w,h);
+    ctx.fillStyle=doorOpen?'#b8a080':'#7a6a5e'; ctx.fillRect(x+4,y+4,w-8,h-8);
+    ctx.fillStyle=dc; ctx.fillRect(x+8,y+12,w-16,52); ctx.fillRect(x+8,y+76,w-16,56);
+    ctx.fillStyle='#ffd4a3'; ctx.beginPath(); ctx.arc(x+13,y+h/2,4,0,Math.PI*2); ctx.fill();
+    if(!doorOpen){
+      ctx.fillStyle='rgba(0,0,0,0.32)'; ctx.fillRect(x,y,w,h);
+      ctx.fillStyle='#f9f6f2'; ctx.font='7px "Press Start 2P"'; ctx.textAlign='center';
+      ctx.fillText('day 2',x+w/2,y+h/2+3); ctx.textAlign='left';
+    }
+  }
+}
+
+// ─────────────────────────────────────────────
+// PLUSHIE RENDERERS
+// ─────────────────────────────────────────────
+function drawElephant(ctx,x,y,body,ear,small){
+  const sc=small?0.72:1;
+  ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc);
+  ctx.fillStyle=ear; ctx.beginPath(); ctx.ellipse(6,13,9,11,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(34,13,9,11,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=body;
+  ctx.beginPath(); ctx.ellipse(20,33,17,13,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(20,14,13,0,Math.PI*2); ctx.fill();
+  ctx.fillRect(17,19,6,15); ctx.beginPath(); ctx.arc(20,34,3,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#2c2c2c'; ctx.fillRect(13,10,3,3); ctx.fillRect(24,10,3,3);
+  ctx.fillStyle=body; ctx.fillRect(8,42,9,10); ctx.fillRect(23,42,9,10);
+  ctx.restore();
+}
+function drawPanda(ctx,x,y){
+  ctx.save(); ctx.translate(x,y);
+  ctx.fillStyle='#f0f0f0';
+  ctx.beginPath(); ctx.ellipse(17,32,13,12,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(17,14,12,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#2c2c2c';
+  ctx.beginPath(); ctx.arc(6,5,5,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(28,5,5,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(10,11,5,6,-0.3,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(24,11,5,6,0.3,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#f0f0f0'; ctx.fillRect(8,10,3,3); ctx.fillRect(23,10,3,3);
+  ctx.fillStyle='#2c2c2c'; ctx.fillRect(9,11,2,2); ctx.fillRect(24,11,2,2);
+  ctx.fillRect(14,17,4,3);
+  ctx.fillRect(2,26,8,12); ctx.fillRect(25,26,8,12);
+  ctx.fillRect(7,42,8,8); ctx.fillRect(20,42,8,8);
+  ctx.restore();
+}
+
+// ─────────────────────────────────────────────
+// PLAYER RENDERER
+// ─────────────────────────────────────────────
+function drawPlayer(){
+  const px=Math.floor(pl.x), py=Math.floor(pl.y);
+  const bob = pl.moving ? Math.sin(pl.frame*Math.PI)*2 : 0;
+  ctx.fillStyle='rgba(0,0,0,0.1)'; ctx.beginPath(); ctx.ellipse(px+14,py+pl.h+2,12,4,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#b8a898';
+  const legSwing = pl.moving ? Math.sin(pl.frame*Math.PI)*4 : 0;
+  ctx.fillRect(px+6, py+32+bob, 7, 14+legSwing);
+  ctx.fillRect(px+15,py+32+bob, 7, 14-legSwing);
+  ctx.fillStyle='#d0ccca'; ctx.fillRect(px+2,py+16+bob,24,18);
+  ctx.fillStyle='#c4c0be'; ctx.fillRect(px+7,py+26+bob,14,6);
+  ctx.fillStyle='#d0ccca'; ctx.fillRect(px-3,py+18+bob,8,12); ctx.fillRect(px+23,py+18+bob,8,12);
+  ctx.fillStyle='#bab6b4'; ctx.fillRect(px-3,py+28+bob,8,3); ctx.fillRect(px+23,py+28+bob,8,3);
+  ctx.fillStyle='#ffd4a3'; ctx.fillRect(px+5,py+5+bob,18,14);
+  ctx.fillStyle='#3c2c1e'; ctx.fillRect(px+3,py+bob,22,8); ctx.fillRect(px+2,py+6+bob,5,12); ctx.fillRect(px+21,py+6+bob,5,12);
+  if(pl.dir!=='up'){ ctx.fillStyle='#2c2c2c'; ctx.fillRect(px+8,py+11+bob,3,3); ctx.fillRect(px+16,py+11+bob,3,3); }
+  ctx.fillStyle='#aaa'; ctx.fillRect(px+10,py+16+bob,2,7); ctx.fillRect(px+16,py+16+bob,2,7);
+}
+
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+function getItem(id){ return items.find(i=>i.id===id); }
+
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  if(ctx.roundRect){ ctx.roundRect(x,y,w,h,r); }
+  else{
+    ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+  }
+}
+
+// ─────────────────────────────────────────────
+// BOOT
+// ─────────────────────────────────────────────
+document.getElementById('start-btn').onclick=()=>{
+  const intro=document.getElementById('intro');
+  intro.style.opacity='0';
+  setTimeout(()=>{
+    intro.style.display='none';
+    started=true;
+    gameLoop();
+  },900);
+};
+</script>
+</body>
+</html>
+
